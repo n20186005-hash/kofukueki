@@ -4,7 +4,7 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import RouteMap from '../../components/RouteMap.astro';
 import { quickFacts, highlights, timeline, faqs, pages } from '../../i18n/content';
 import { site, rating } from '../../data/site';
-import { nearbyText, nearbyInfo, nearbySlugs } from '../../data/nearby';
+import { getNearbyText, getNearbyInfo, nearbySlugs, isNakasatsunai } from '../../data/nearby';
 import { localizedPath } from '../../i18n';
 import { getUi } from '../../i18n';
 import type { Locale } from '../../i18n';
@@ -17,7 +17,7 @@ const qf = quickFacts[locale];
 const hl = highlights[locale];
 const tl = timeline[locale];
 const fq = faqs[locale];
-const nearbyDistance: Record<Locale, [string, string]> = { ja: ['車で約15分', '徒歩約15分'], zh: ['車程約15分鐘', '步行約15分鐘'], en: ['About 15 min by car', 'About 15 min on foot'], ko: ['차로 약15분', '도보 약15분'] };
+const nearbyDistance: Record<Locale, [string, string, string, string, string]> = { ja: ['車で約15分', '徒歩約15分', '帯広駅から車で約10分', '帯広駅からバス・徒歩', '帯広駅から車で約15分'], zh: ['車程約15分鐘', '步行約15分鐘', '帶廣站出發車程約10分鐘', '由帶廣站搭巴士後步行', '帶廣站出發車程約15分鐘'], en: ['About 15 min by car', 'About 15 min on foot', 'About 10 min by car from Obihiro Station', 'Bus and walk from Obihiro Station', 'About 15 min by car from Obihiro Station'], ko: ['차로 약15분', '도보 약15분', '오비히로역에서 차로 약 10분', '오비히로역에서 버스와 도보', '오비히로역에서 차로 약 15분'] };
 
 const attractionSchema = {
   '@context': 'https://schema.org',
@@ -183,9 +183,12 @@ const attractionSchema = {
   </section>
 
   <section class="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28 lg:px-10" id="nearby">
-    <SectionHeading eyebrow="EXPLORE TOKACHI" title={{ ja: '幸福駅から、もう一歩先へ。', zh: '幸福車站周邊值得順遊', en: 'Explore beyond Kofuku Station', ko: '고후쿠역 주변 함께 둘러보기' }[locale]} text={{ ja: '旧広尾線の物語と十勝の田園風景をつなぐ、近隣の二つの場所。', zh: '串聯舊廣尾線歷史與十勝田園景觀的兩處周邊景點。', en: 'Two distinct stops for railway heritage and the Tokachi countryside.', ko: '옛 철도 역사와 도카치 전원 풍경을 만나는 두 곳.' }[locale]} />
+    <SectionHeading eyebrow="EXPLORE TOKACHI" title={{ ja: '幸福駅から、もう一歩先へ。', zh: '幸福車站周邊值得順遊', en: 'Explore beyond Kofuku Station', ko: '고후쿠역 주변 함께 둘러보기' }[locale]} text={{ ja: '旧広尾線の駅跡、帯広の文化施設、中札内の庭園や山の風景を巡りましょう。', zh: '從舊廣尾線車站遺跡，走訪帶廣文化設施、中札內庭園與山林。', en: 'Pair the former Hiroo Line with Obihiro’s cultural sights and the gardens and mountain scenery of Nakasatsunai.', ko: '옛 히로오선 역터를 둘러보고 오비히로의 문화시설과 나카사쓰나이의 정원과 산으로 이어 가세요.' }[locale]} />
     <div class="mt-10 grid gap-7 md:grid-cols-2">
-      {nearbySlugs.map((slug, index) => <a href={localizedPath(`/nearby/${slug}/`, locale)} class="group overflow-hidden rounded-[1.8rem] border border-wood/10 bg-white/75 transition hover:shadow-soft"><div class="photo-frame aspect-[16/9]"><img class="h-full w-full object-cover" src={nearbyInfo[slug].photo} loading="lazy" alt={nearbyText[locale][slug].name} /></div><div class="p-7"><h3 class="font-serif-jp text-2xl text-wood-deep">{nearbyText[locale][slug].name}</h3><p class="mt-3 text-sm leading-7 text-ink-soft">{nearbyText[locale][slug].tagline}</p><p class="mt-5 text-sm text-wood">{index < 2 ? nearbyDistance[locale][index] : nearbyInfo[slug].distance} →</p></div></a>)}
+      {nearbySlugs.map((slug, index) => {
+        const place = getNearbyText(slug, locale);
+        const badge = isNakasatsunai(slug) ? { ja: "中札内村", zh: "中札內村", en: "Nakasatsunai", ko: "나카사쓰나이" }[locale] : nearbyDistance[locale][index];
+        return <a href={localizedPath(`/nearby/${slug}/`, locale)} class="group overflow-hidden rounded-[1.8rem] border border-wood/10 bg-white/75 transition hover:shadow-soft"><div class="photo-frame aspect-[16/9]"><img class="h-full w-full object-cover" src={getNearbyInfo(slug).photo} loading="lazy" alt={place.name} /></div><div class="p-7"><h3 class="font-serif-jp text-2xl text-wood-deep">{place.name}</h3><p class="mt-3 text-sm leading-7 text-ink-soft">{place.tagline}</p><p class="mt-5 text-sm text-wood">{badge} →</p></div></a>; })}
     </div>
   </section>
 

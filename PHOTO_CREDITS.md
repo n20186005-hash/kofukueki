@@ -1,6 +1,6 @@
 # Photo credits
 
-The website uses resized, cropped, color-adjusted, and WebP-converted derivatives of the following Wikimedia Commons files.
+The website uses resized, cropped, color-adjusted, and WebP-converted derivatives of the following source photographs.
 
 | Local asset | Original | Author | License |
 |---|---|---|---|
@@ -18,3 +18,14 @@ License texts:
 - CC BY-SA 3.0: https://creativecommons.org/licenses/by-sa/3.0/
 
 Attribution does not imply endorsement by the photographers or Wikimedia Commons.
+
+## Nakasatsunai visitor guides
+
+The original photographs are linked from each guide and published by the Nakasatsunai Tourism Association.
+
+| Local asset | Source page |
+|---|---|
+| `nearby/rokkano-mori.webp` | [Rokka no Mori](https://kankou-nakasatsunai.com/spot/spot-68/) |
+| `nearby/nakasatsunai-art-village.webp` | [Nakasatsunai Art Village](https://kankou-nakasatsunai.com/spot/spot-67/) |
+| `nearby/satsunai-river-park.webp` | [Satsunai River Park](https://kankou-nakasatsunai.com/spot/spot-69/) |
+| `nearby/michi-no-eki-nakasatsunai.webp` | [Nakasatsunai Roadside Station](https://kankou-nakasatsunai.com/spot/spot-75/) |
