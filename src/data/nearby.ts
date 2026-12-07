@@ -1,4 +1,5 @@
 import type { Locale } from '../i18n';
+import { nearbyAdvice, nearbyGallery } from './nearby-advice';
 import { nakasatsunai, nakasatsunaiFaq, type Place } from './nakasatsunai';
 import { southernTokachi } from './southern-tokachi';
 import { obihiroPlaces } from './obihiro-places';
@@ -64,7 +65,7 @@ export function getDetailedGuide(slug: NearbySlug, locale: Locale) {
   if (!isDetailed(slug)) return undefined;
   const place = detailedPlaces[slug];
   const faq = isObihiro(slug) || isSouthern(slug) ? detailedPlaces[slug].text[locale].faq : nakasatsunaiFaq[slug][locale];
-  return { ...place.text[locale], faq, imageSource: place.imageSource };
+  return { ...place.text[locale], faq, advice: nearbyAdvice[slug][locale], extraPhoto: nearbyGallery[slug], imageSource: place.imageSource };
 }
 
 type Entry = { name: string; tagline: string; about: string; history: string; observation: string; route: string[]; caution: string; faq: [string, string][]; manager: string };

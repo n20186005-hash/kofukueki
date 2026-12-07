@@ -47,3 +47,12 @@ The original photographs are linked from each guide and published by the Nakasat
 | `nearby/futaba-kindergarten.webp` | [Obihiro Tourism and Convention Association](https://obikan.jp/post_spot/19741/) |
 | `nearby/sugar-beet-museum.webp` | [Nippon Beet Sugar Manufacturing](https://www.nitten.co.jp/about/museum/) |
 | `nearby/obihiro-zoo.webp` | [Hokkaido Tourism Organization](https://www.visit-hokkaido.jp/spot/detail_10258.html) |
+
+## Additional nearby guide photographs
+
+| Local asset | Source page |
+|---|---|
+| `nearby/rokkano-mori-sakamoto-gallery.webp` | [Nakasatsunai Tourism Association](https://kankou-nakasatsunai.com/spot/spot-68/) |
+| `nearby/churui-naumann-elephant-museum-skeleton.webp` | [Makubetsu Town](https://www.town.makubetsu.lg.jp/kyouiku/rekishibunka/naumanzo/1427.html) |
+| `nearby/futaba-kindergarten-playroom.webp` | [Obihiro Tourism and Convention Association](https://obikan.jp/post_spot/19741/) |
+| `nearby/sugar-beet-museum-stained-glass.webp` | [Nippon Beet Sugar Manufacturing](https://www.nitten.co.jp/about/museum/) |

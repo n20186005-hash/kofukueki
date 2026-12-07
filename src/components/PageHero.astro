@@ -22,6 +22,7 @@ const { locale, eyebrow, title, intro, image = '/images/station-1440.webp', imag
       <p class="rule-line text-xs tracking-[0.2em] text-ticket-soft">{eyebrow}</p>
       <h1 class="mt-7 text-balance font-serif-jp text-4xl leading-[1.45] tracking-[0.06em] sm:text-5xl lg:text-6xl">{title}</h1>
       <p class="mt-7 max-w-xl text-base leading-8 text-white/70 sm:text-lg">{intro}</p>
+      <slot name="actions" />
     </div>
     <div class="photo-frame min-h-[330px] lg:min-h-full">
       <img

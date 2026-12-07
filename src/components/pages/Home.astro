@@ -176,6 +176,7 @@ const attractionSchema = {
           <div class="mt-9 flex flex-wrap gap-3">
             <a href={locale === 'ja' ? '/access/' : `/${locale}/access/`} class="rounded-full bg-ticket px-6 py-3.5 text-sm text-wood-deep hover:bg-ticket-soft">{t.beforeYouGo.cta1}</a>
             <a href={locale === 'ja' ? '/faq/' : `/${locale}/faq/`} class="rounded-full border border-white/25 px-6 py-3.5 text-sm hover:bg-white/10">{t.beforeYouGo.cta2}</a>
+            <a href="#nearby" class="rounded-full border border-white/25 px-6 py-3.5 text-sm hover:bg-white/10">{{ ja: "周辺スポット", zh: "周邊遊覽", en: "Nearby attractions", ko: "주변 명소" }[locale]} ↓</a>
           </div>
         </div>
       </div>
