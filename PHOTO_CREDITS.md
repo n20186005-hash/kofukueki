@@ -38,3 +38,12 @@ The original photographs are linked from each guide and published by the Nakasat
 | `nearby/churui-naumann-elephant-museum.webp` | [Makubetsu Town](https://www.town.makubetsu.lg.jp/kyouiku/rekishibunka/naumanzo/1427.html) |
 | `nearby/taiki-sora.webp` | [Hokkaido Spaceport](https://hokkaidospaceport.com/sora/) |
 | `nearby/hiroo-santaland.webp` | [Hiroo Santaland](https://www.santaland.or.jp/visit/) |
+
+## Obihiro visitor guides
+
+| Local asset | Source page |
+|---|---|
+| `nearby/obihiro-shrine.webp` | [Obihiro Shrine walking guide](https://www.obihirojinja.jp/osanpo/) |
+| `nearby/futaba-kindergarten.webp` | [Obihiro Tourism and Convention Association](https://obikan.jp/post_spot/19741/) |
+| `nearby/sugar-beet-museum.webp` | [Nippon Beet Sugar Manufacturing](https://www.nitten.co.jp/about/museum/) |
+| `nearby/obihiro-zoo.webp` | [Hokkaido Tourism Organization](https://www.visit-hokkaido.jp/spot/detail_10258.html) |

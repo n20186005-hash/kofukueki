@@ -1,16 +1,19 @@
 import type { Locale } from '../i18n';
 import { nakasatsunai, nakasatsunaiFaq, type Place } from './nakasatsunai';
 import { southernTokachi } from './southern-tokachi';
+import { obihiroPlaces } from './obihiro-places';
 
 const existingSlugs = ['aikoku-station', 'kofuku-shrine', 'midorigaoka-park', 'obihiro-centennial-museum', 'manabe-garden'] as const;
 type ExistingSlug = (typeof existingSlugs)[number];
-const detailedPlaces = { ...nakasatsunai, ...southernTokachi };
+const detailedPlaces = { ...nakasatsunai, ...southernTokachi, ...obihiroPlaces };
 type DetailedSlug = keyof typeof detailedPlaces;
 type NakasatsunaiSlug = keyof typeof nakasatsunai;
 type SouthernSlug = keyof typeof southernTokachi;
 const nakasatsunaiSlugs = Object.keys(nakasatsunai) as NakasatsunaiSlug[];
 const southernSlugs = Object.keys(southernTokachi) as SouthernSlug[];
-export const nearbySlugs = [...existingSlugs, ...nakasatsunaiSlugs, ...southernSlugs];
+type ObihiroSlug = keyof typeof obihiroPlaces;
+const obihiroSlugs = Object.keys(obihiroPlaces) as ObihiroSlug[];
+export const nearbySlugs = [...existingSlugs, ...nakasatsunaiSlugs, ...southernSlugs, ...obihiroSlugs];
 export type NearbySlug = (typeof nearbySlugs)[number];
 
 function isDetailed(slug: NearbySlug): slug is DetailedSlug {
@@ -21,8 +24,13 @@ function isSouthern(slug: NearbySlug): slug is SouthernSlug {
   return Object.hasOwn(southernTokachi, slug);
 }
 
+function isObihiro(slug: NearbySlug): slug is ObihiroSlug {
+  return Object.hasOwn(obihiroPlaces, slug);
+}
+
 export function getNearbyArea(slug: NearbySlug, locale: Locale) {
   if (!isDetailed(slug)) return undefined;
+  if (isObihiro(slug)) return { ja: "帯広市", zh: "帶廣市", en: "Obihiro", ko: "오비히로" }[locale];
   if (isSouthern(slug)) {
     const areas = {
       'sarabetsu-roadside-station': { ja: '更別村', zh: '更別村', en: 'Sarabetsu', ko: '사라베쓰' },
@@ -36,6 +44,17 @@ export function getNearbyArea(slug: NearbySlug, locale: Locale) {
 }
 
 export function getRelatedPlaces(slug: NearbySlug): NearbySlug[] {
+  const cityLinks: Partial<Record<NearbySlug, NearbySlug[]>> = {
+    'obihiro-shrine': ['futaba-kindergarten', 'obihiro-centennial-museum'],
+    'futaba-kindergarten': ['obihiro-shrine', 'obihiro-centennial-museum'],
+    'sugar-beet-museum': ['manabe-garden', 'aikoku-station'],
+    'obihiro-zoo': ['midorigaoka-park', 'obihiro-centennial-museum'],
+    'midorigaoka-park': ['obihiro-zoo', 'obihiro-centennial-museum', 'manabe-garden'],
+    'obihiro-centennial-museum': ['midorigaoka-park', 'obihiro-zoo', 'futaba-kindergarten'],
+    'manabe-garden': ['sugar-beet-museum', 'obihiro-zoo', 'midorigaoka-park'],
+  };
+  const cityRoute = cityLinks[slug];
+  if (cityRoute) return cityRoute;
   const group = isSouthern(slug) ? southernSlugs : nakasatsunaiSlugs;
   const connection = isSouthern(slug) ? 'michi-no-eki-nakasatsunai' : southernSlugs[0];
   return [...group.filter((place) => place !== slug).slice(0, 3), connection];
@@ -44,7 +63,7 @@ export function getRelatedPlaces(slug: NearbySlug): NearbySlug[] {
 export function getDetailedGuide(slug: NearbySlug, locale: Locale) {
   if (!isDetailed(slug)) return undefined;
   const place = detailedPlaces[slug];
-  const faq = isSouthern(slug) ? southernTokachi[slug].text[locale].faq : nakasatsunaiFaq[slug][locale];
+  const faq = isObihiro(slug) || isSouthern(slug) ? detailedPlaces[slug].text[locale].faq : nakasatsunaiFaq[slug][locale];
   return { ...place.text[locale], faq, imageSource: place.imageSource };
 }
 
