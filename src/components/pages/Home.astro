@@ -4,7 +4,7 @@ import SectionHeading from '../../components/SectionHeading.astro';
 import RouteMap from '../../components/RouteMap.astro';
 import { quickFacts, highlights, timeline, faqs, pages } from '../../i18n/content';
 import { site, rating } from '../../data/site';
-import { getNearbyText, getNearbyInfo, nearbySlugs, isNakasatsunai } from '../../data/nearby';
+import { getNearbyText, getNearbyInfo, nearbySlugs, getNearbyArea } from '../../data/nearby';
 import { localizedPath } from '../../i18n';
 import { getUi } from '../../i18n';
 import type { Locale } from '../../i18n';
@@ -183,11 +183,11 @@ const attractionSchema = {
   </section>
 
   <section class="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-28 lg:px-10" id="nearby">
-    <SectionHeading eyebrow="EXPLORE TOKACHI" title={{ ja: '幸福駅から、もう一歩先へ。', zh: '幸福車站周邊值得順遊', en: 'Explore beyond Kofuku Station', ko: '고후쿠역 주변 함께 둘러보기' }[locale]} text={{ ja: '旧広尾線の駅跡、帯広の文化施設、中札内の庭園や山の風景を巡りましょう。', zh: '從舊廣尾線車站遺跡，走訪帶廣文化設施、中札內庭園與山林。', en: 'Pair the former Hiroo Line with Obihiro’s cultural sights and the gardens and mountain scenery of Nakasatsunai.', ko: '옛 히로오선 역터를 둘러보고 오비히로의 문화시설과 나카사쓰나이의 정원과 산으로 이어 가세요.' }[locale]} />
+    <SectionHeading eyebrow="EXPLORE TOKACHI" title={{ ja: '幸福駅から、もう一歩先へ。', zh: '幸福車站周邊值得順遊', en: 'Explore beyond Kofuku Station', ko: '고후쿠역 주변 함께 둘러보기' }[locale]} text={{ ja: '旧広尾線の駅跡、帯広の文化施設、中札内の庭園から、南十勝の博物館や広尾の海辺へ。', zh: '從舊廣尾線遺跡出發，走訪帶廣文化設施、中札內庭園、南十勝博物館與廣尾海岸。', en: 'Follow the former Hiroo Line’s story through Obihiro, Nakasatsunai’s gardens and the museums and coast of southern Tokachi.', ko: '옛 히로오선 역터에서 오비히로 문화시설과 나카사쓰나이 정원, 남부 도카치의 박물관과 히로오 해안으로 이어 가세요.' }[locale]} />
     <div class="mt-10 grid gap-7 md:grid-cols-2">
       {nearbySlugs.map((slug, index) => {
         const place = getNearbyText(slug, locale);
-        const badge = isNakasatsunai(slug) ? { ja: "中札内村", zh: "中札內村", en: "Nakasatsunai", ko: "나카사쓰나이" }[locale] : nearbyDistance[locale][index];
+        const badge = getNearbyArea(slug, locale) ?? nearbyDistance[locale][index];
         return <a href={localizedPath(`/nearby/${slug}/`, locale)} class="group overflow-hidden rounded-[1.8rem] border border-wood/10 bg-white/75 transition hover:shadow-soft"><div class="photo-frame aspect-[16/9]"><img class="h-full w-full object-cover" src={getNearbyInfo(slug).photo} loading="lazy" alt={place.name} /></div><div class="p-7"><h3 class="font-serif-jp text-2xl text-wood-deep">{place.name}</h3><p class="mt-3 text-sm leading-7 text-ink-soft">{place.tagline}</p><p class="mt-5 text-sm text-wood">{badge} →</p></div></a>; })}
     </div>
   </section>

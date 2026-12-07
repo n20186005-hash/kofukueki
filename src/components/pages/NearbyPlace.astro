@@ -2,15 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../PageHero.astro';
 import Management from '../Management.astro';
-import { getNearbyInfo, getNearbyText, isNakasatsunai, nakasatsunaiSlugs, type NearbySlug } from '../../data/nearby';
-import { nakasatsunai, nakasatsunaiFaq } from '../../data/nakasatsunai';
+import { getNearbyInfo, getNearbyText, getDetailedGuide, getRelatedPlaces, type NearbySlug } from '../../data/nearby';
 import { localizedPath, type Locale } from '../../i18n';
 interface Props { locale: Locale; slug: NearbySlug }
 const { locale, slug } = Astro.props;
 const spot = getNearbyInfo(slug);
 const t = getNearbyText(slug, locale);
-const guide = isNakasatsunai(slug) ? nakasatsunai[slug].text[locale] : undefined;
-const photoSource = isNakasatsunai(slug) ? nakasatsunai[slug].imageSource : undefined;
+const guide = getDetailedGuide(slug, locale);
+const photoSource = guide?.imageSource;
 const alt = locale === 'ja' ? spot.alt : t.name;
 const l = {
   ja: { overview: '見どころ・背景', history: '歴史と文化', feature: '建築・観察ポイント', facts: '基本情報', hours: '開館・見学', fee: '料金', access: 'アクセス', route: 'おすすめの見学順', photos: '撮影ポイント', faq: 'よくある質問', travel: '旅行前の注意', map: 'この場所を地図で開く', nearby: 'あわせて巡る', site: '幸福駅跡', source: '公式参考資料' },
@@ -63,13 +62,13 @@ const add = {
   en: { eyebrow: 'Around Kofuku', reviews: 'Visitor reviews', readReviews: 'Read reviews on Google Maps', photoSource: 'Photo source', directions: 'Address and map', feeQuestion: 'Is there an admission fee?', hoursQuestion: 'When can I visit?', accessQuestion: 'How do I get here from Kofuku Station?', explore: 'Visitor guide', management: 'Site management' },
   ko: { eyebrow: '도카치 주변 명소', reviews: '방문객 후기', readReviews: 'Google 지도에서 후기 읽기', photoSource: '사진 출처', directions: '주소와 지도', feeQuestion: '입장료가 있나요?', hoursQuestion: '언제 방문할 수 있나요?', accessQuestion: '고후쿠역에서 어떻게 가나요?', explore: '관람 안내', management: '시설 운영' },
 }[locale];
-const faq = guide && isNakasatsunai(slug) ? [
+const faq = guide ? [
   [add.hoursQuestion, guide.hours],
   [add.feeQuestion, guide.fee],
   [add.accessQuestion, guide.access],
-  ...nakasatsunaiFaq[slug][locale],
+  ...guide.faq,
 ] : t.faq;
-const related = guide ? nakasatsunaiSlugs.filter((place) => place !== slug) : nakasatsunaiSlugs.slice(0, 3);
+const related = getRelatedPlaces(slug);
 const managementHeading = { ja:'この場所の管理・運営について', zh:'關於本景點的管理與營運', en:'Who manages this place?', ko:'이 장소의 관리·운영 안내' }[locale];
 const schema = { '@context': 'https://schema.org', '@type': 'TouristAttraction', name: t.name, description: t.about, url: `https://kofukueki.com${uri}`, image: `https://kofukueki.com${spot.photo}`, address: { '@type': 'PostalAddress', streetAddress: spot.address, addressCountry: 'JP' }, ...(freeAccess ? { isAccessibleForFree: true } : {}) };
 ---

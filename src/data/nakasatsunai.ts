@@ -15,7 +15,7 @@ type Guide = {
   caution: string;
 };
 
-type Place = {
+export type Place = {
   address: string;
   source: string;
   imageSource: string;

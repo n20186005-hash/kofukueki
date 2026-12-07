@@ -1,15 +1,53 @@
 import type { Locale } from '../i18n';
-import { nakasatsunai } from './nakasatsunai';
+import { nakasatsunai, nakasatsunaiFaq, type Place } from './nakasatsunai';
+import { southernTokachi } from './southern-tokachi';
 
 const existingSlugs = ['aikoku-station', 'kofuku-shrine', 'midorigaoka-park', 'obihiro-centennial-museum', 'manabe-garden'] as const;
 type ExistingSlug = (typeof existingSlugs)[number];
+const detailedPlaces = { ...nakasatsunai, ...southernTokachi };
+type DetailedSlug = keyof typeof detailedPlaces;
 type NakasatsunaiSlug = keyof typeof nakasatsunai;
-export const nakasatsunaiSlugs = Object.keys(nakasatsunai) as NakasatsunaiSlug[];
-export const nearbySlugs = [...existingSlugs, ...nakasatsunaiSlugs];
+type SouthernSlug = keyof typeof southernTokachi;
+const nakasatsunaiSlugs = Object.keys(nakasatsunai) as NakasatsunaiSlug[];
+const southernSlugs = Object.keys(southernTokachi) as SouthernSlug[];
+export const nearbySlugs = [...existingSlugs, ...nakasatsunaiSlugs, ...southernSlugs];
 export type NearbySlug = (typeof nearbySlugs)[number];
-export function isNakasatsunai(slug: NearbySlug): slug is NakasatsunaiSlug {
-  return Object.hasOwn(nakasatsunai, slug);
+
+function isDetailed(slug: NearbySlug): slug is DetailedSlug {
+  return Object.hasOwn(detailedPlaces, slug);
 }
+
+function isSouthern(slug: NearbySlug): slug is SouthernSlug {
+  return Object.hasOwn(southernTokachi, slug);
+}
+
+export function getNearbyArea(slug: NearbySlug, locale: Locale) {
+  if (!isDetailed(slug)) return undefined;
+  if (isSouthern(slug)) {
+    const areas = {
+      'sarabetsu-roadside-station': { ja: '更別村', zh: '更別村', en: 'Sarabetsu', ko: '사라베쓰' },
+      'churui-naumann-elephant-museum': { ja: '幕別町忠類', zh: '幕別町忠類', en: 'Churui, Makubetsu', ko: '마쿠베쓰 주루이' },
+      'taiki-sora': { ja: '大樹町', zh: '大樹町', en: 'Taiki', ko: '다이키' },
+      'hiroo-santaland': { ja: '広尾町', zh: '廣尾町', en: 'Hiroo', ko: '히로오' },
+    };
+    return areas[slug][locale];
+  }
+  return { ja: '中札内村', zh: '中札內村', en: 'Nakasatsunai', ko: '나카사쓰나이' }[locale];
+}
+
+export function getRelatedPlaces(slug: NearbySlug): NearbySlug[] {
+  const group = isSouthern(slug) ? southernSlugs : nakasatsunaiSlugs;
+  const connection = isSouthern(slug) ? 'michi-no-eki-nakasatsunai' : southernSlugs[0];
+  return [...group.filter((place) => place !== slug).slice(0, 3), connection];
+}
+
+export function getDetailedGuide(slug: NearbySlug, locale: Locale) {
+  if (!isDetailed(slug)) return undefined;
+  const place = detailedPlaces[slug];
+  const faq = isSouthern(slug) ? southernTokachi[slug].text[locale].faq : nakasatsunaiFaq[slug][locale];
+  return { ...place.text[locale], faq, imageSource: place.imageSource };
+}
+
 type Entry = { name: string; tagline: string; about: string; history: string; observation: string; route: string[]; caution: string; faq: [string, string][]; manager: string };
 const existingInfo: Record<ExistingSlug, { photo: string; alt: string; address: string; map: string; source: string }> = {
 'aikoku-station': { photo: '/images/aikoku-station-photo.jpg', alt: '愛国駅の駅舎と保存蒸気機関車', address: '〒089-1181 北海道帯広市愛国町基線39-40', map: 'https://www.google.com/maps/search/?api=1&query=%E6%84%9B%E5%9B%BD%E9%A7%85%20%E5%8C%97%E6%B5%B7%E9%81%93%E5%B8%AF%E5%BA%83%E5%B8%82%E6%84%9B%E5%9B%BD%E7%94%BA%E5%9F%BA%E7%B7%9A39-40', source: 'https://www.city.obihiro.hokkaido.jp/tourism/kankouchi/koufuku/1003137.html' },
@@ -50,9 +88,9 @@ const existingText: Record<Locale, Record<ExistingSlug, Entry>> = {
 };
 
 export function getNearbyInfo(slug: NearbySlug) {
-  if (!isNakasatsunai(slug)) return existingInfo[slug];
-  const place = nakasatsunai[slug];
-  const mapName = slug === 'satsunai-river-park' ? 'ピョウタンの滝' : place.text.ja.name;
+  if (!isDetailed(slug)) return existingInfo[slug];
+  const place: Place & { mapName?: string } = detailedPlaces[slug];
+  const mapName = slug === 'satsunai-river-park' ? 'ピョウタンの滝' : place.mapName ?? place.text.ja.name;
   const query = encodeURIComponent(`${mapName} ${place.address}`);
   return {
     photo: `/images/nearby/${slug}.webp`,
@@ -64,7 +102,7 @@ export function getNearbyInfo(slug: NearbySlug) {
 }
 
 export function getNearbyText(slug: NearbySlug, locale: Locale): Entry {
-  if (!isNakasatsunai(slug)) return existingText[locale][slug];
-  const guide = nakasatsunai[slug].text[locale];
+  if (!isDetailed(slug)) return existingText[locale][slug];
+  const guide = detailedPlaces[slug].text[locale];
   return { ...guide, faq: [] };
 }

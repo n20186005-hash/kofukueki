@@ -29,3 +29,12 @@ The original photographs are linked from each guide and published by the Nakasat
 | `nearby/nakasatsunai-art-village.webp` | [Nakasatsunai Art Village](https://kankou-nakasatsunai.com/spot/spot-67/) |
 | `nearby/satsunai-river-park.webp` | [Satsunai River Park](https://kankou-nakasatsunai.com/spot/spot-69/) |
 | `nearby/michi-no-eki-nakasatsunai.webp` | [Nakasatsunai Roadside Station](https://kankou-nakasatsunai.com/spot/spot-75/) |
+
+## Southern Tokachi visitor guides
+
+| Local asset | Source page |
+|---|---|
+| `nearby/sarabetsu-roadside-station.webp` | [Sarabetsu Tourism Association photo on Japan 47 Go](https://www.japan47go.travel/ja/detail/9fbc058c-1322-4e17-ac56-90ff9cec8098) |
+| `nearby/churui-naumann-elephant-museum.webp` | [Makubetsu Town](https://www.town.makubetsu.lg.jp/kyouiku/rekishibunka/naumanzo/1427.html) |
+| `nearby/taiki-sora.webp` | [Hokkaido Spaceport](https://hokkaidospaceport.com/sora/) |
+| `nearby/hiroo-santaland.webp` | [Hiroo Santaland](https://www.santaland.or.jp/visit/) |
