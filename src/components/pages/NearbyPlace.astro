@@ -2,7 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../PageHero.astro';
 import Management from '../Management.astro';
-import { getNearbyInfo, getNearbyText, getDetailedGuide, getRelatedPlaces, type NearbySlug } from '../../data/nearby';
+import { legacyVisits } from '../../data/nearby-legacy-visits';
+import { getNearbyLodging } from '../../data/nearby-lodging';
+import { getNearbyInfo, getNearbyText, getDetailedGuide, getNearbyArea, getRelatedPlaces, type NearbySlug } from '../../data/nearby';
 import { localizedPath, type Locale } from '../../i18n';
 interface Props { locale: Locale; slug: NearbySlug }
 const { locale, slug } = Astro.props;
@@ -18,50 +20,29 @@ const managementSources: Partial<Record<NearbySlug, string>> = {
 const managementSource = managementSources[slug] ?? spot.source;
 const alt = locale === 'ja' ? spot.alt : t.name;
 const l = {
-  ja: { overview: '見どころ・背景', history: '歴史と文化', feature: '建築・観察ポイント', facts: '基本情報', hours: '開館・見学', fee: '料金', access: 'アクセス', route: 'おすすめの見学順', photos: '撮影ポイント', faq: 'よくある質問', travel: '旅行前の注意', map: 'この場所を地図で開く', nearby: 'あわせて巡る', site: '幸福駅跡', source: '公式参考資料' },
-  zh: { overview: '景點介紹', history: '歷史與文化', feature: '建築與觀察重點', facts: '基本資料', hours: '開放資訊', fee: '費用', access: '交通', route: '建議參觀路線', photos: '拍攝位置', faq: '常見問題', travel: '出發前提醒', map: '查看本景點地圖', nearby: '順道參觀', site: '幸福車站遺跡', source: '參考資料' },
-  en: { overview: 'Explore', history: 'History & culture', feature: 'Architecture & what to notice', facts: 'Visitor essentials', hours: 'Opening', fee: 'Admission', access: 'Location', route: 'Suggested visit', photos: 'Photography', faq: 'Frequently asked questions', travel: 'Before visiting', map: 'Open this place in Maps', nearby: 'Visit together', site: 'Former Kofuku Station', source: 'Official source' },
-  ko: { overview: '장소 소개', history: '역사와 문화', feature: '건축과 관찰 포인트', facts: '기본 정보', hours: '운영 안내', fee: '입장료', access: '위치', route: '추천 관람 순서', photos: '사진 촬영', faq: '자주 묻는 질문', travel: '방문 전 참고', map: '이 장소 지도 열기', nearby: '함께 둘러보기', site: '옛 고후쿠역', source: '공식 자료' },
+  ja: { overview: '見どころ・背景', history: '歴史と文化', facts: '基本情報', hours: '開館・見学', fee: '料金', access: 'アクセス', route: 'おすすめの見学順', photos: '撮影ポイント', faq: 'よくある質問', travel: '旅行前の注意', map: 'この場所を地図で開く', nearby: 'あわせて巡る', site: '幸福駅跡', source: '公式参考資料' },
+  zh: { overview: '景點介紹', history: '歷史與文化', facts: '基本資料', hours: '開放資訊', fee: '費用', access: '交通', route: '建議參觀路線', photos: '拍攝位置', faq: '常見問題', travel: '出發前提醒', map: '查看本景點地圖', nearby: '順道參觀', site: '幸福車站遺跡', source: '參考資料' },
+  en: { overview: 'Explore', history: 'History & culture', facts: 'Visitor essentials', hours: 'Opening', fee: 'Admission', access: 'Location', route: 'Suggested visit', photos: 'Photography', faq: 'Frequently asked questions', travel: 'Before visiting', map: 'Open this place in Maps', nearby: 'Visit together', site: 'Former Kofuku Station', source: 'Official source' },
+  ko: { overview: '장소 소개', history: '역사와 문화', facts: '기본 정보', hours: '운영 안내', fee: '입장료', access: '위치', route: '추천 관람 순서', photos: '사진 촬영', faq: '자주 묻는 질문', travel: '방문 전 참고', map: '이 장소 지도 열기', nearby: '함께 둘러보기', site: '옛 고후쿠역', source: '공식 자료' },
 }[locale];
 const uri = localizedPath(`/nearby/${slug}/`, locale);
-const freeLabel = { ja: '無料', zh: '免費', en: 'Free', ko: '무료' }[locale];
-const tips = {
-  ja: { 'aikoku-station': { access: '帯広駅から旧愛国駅へは車・タクシーが便利です。幸福駅跡と二駅を巡る際は、移動時間に加えて記念館の開館日も確認してください。旧広尾線の列車は運行していません。', photo: '駅舎正面は駅名を入れた記録写真に、旧ホーム側は鉄道施設の配置を伝える構図に向いています。SLは公開範囲内から側面を撮影してください。' }, 'kofuku-shrine': { access: '幸福駅跡から田園の道を徒歩で向かう場合は約15分が目安です。歩道が限られる区間があるため、車の通行と日没時刻に注意してください。', photo: '鳥居を正面から収め、参道の奥に社殿を重ねると場所の構成が伝わります。境内の参拝者と私有地を避けて撮影してください。' } },
-  zh: { 'aikoku-station': { access: '從帶廣站搭車或計程車前往較便利。若安排愛國、幸福兩站串遊，請一併核對紀念館開館日；舊廣尾線已無列車營運。', photo: '站舍正面適合拍攝完整站名，從舊月台側可觀察鐵路設施的相對位置；蒸汽機車請在開放範圍內取側面構圖。' }, 'kofuku-shrine': { access: '由幸福車站遺跡沿田間道路步行約15分鐘。部分路段人行空間有限，請注意車輛、天黑時間與冬季路面。', photo: '從鳥居正面沿參道望向社殿，可以同時呈現神社格局與樹林背景。避免拍到參拜者或進入私人土地。' } },
-  en: { 'aikoku-station': { access: 'A car or taxi from Obihiro Station is convenient. When pairing Aikoku and Kofuku, check the museum opening calendar as well as road travel time; the former Hiroo Line no longer runs.', photo: 'Frame the station name from the front of the building, then look toward the former platform for railway context. Photograph the steam locomotive from within the permitted viewing area.' }, 'kofuku-shrine': { access: 'Allow roughly 15 minutes to walk from the former Kofuku Station along rural roads. Some sections have limited pedestrian space; take care with traffic, fading light and winter ice.', photo: 'Shoot through the torii toward the shrine building to show the approach and surrounding trees. Respect worshippers and private property.' } },
-  ko: { 'aikoku-station': { access: '오비히로역에서는 자동차나 택시가 편리합니다. 아이코쿠역과 고후쿠역을 함께 방문할 때는 이동 시간과 기념관 개관일을 확인하세요. 옛 히로오선 열차는 운행하지 않습니다.', photo: '역사 정면에서는 역명을 함께 담고 옛 승강장 쪽에서는 철도 시설의 배치를 살펴보세요. 증기기관차는 허용된 관람 구역에서 촬영하세요.' }, 'kofuku-shrine': { access: '옛 고후쿠역에서 농촌 도로를 따라 약 15분 걸립니다. 보행 공간이 좁은 구간에서는 차량에 주의하고 해 질 무렵과 겨울 빙판길을 피하세요.', photo: '도리이 정면에서 참배길 너머 신전을 담으면 공간의 구조가 잘 드러납니다. 참배객과 사유지를 배려해 촬영하세요.' } },
-}[locale][slug as 'aikoku-station' | 'kofuku-shrine'];
+const legacy = Object.hasOwn(legacyVisits, slug) ? legacyVisits[slug as keyof typeof legacyVisits][locale] : undefined;
+const hours = guide?.hours ?? legacy?.hours ?? t.caution;
+const fee = guide?.fee ?? legacy?.fee;
+const access = guide?.access ?? legacy?.access;
+const photoTip = guide?.photo ?? legacy?.photo;
+const visitAdvice = guide?.advice.tip ?? legacy?.tip;
 const usesSharedManagement = slug === 'aikoku-station' || slug === 'kofuku-shrine';
 const freeAccess = usesSharedManagement || slug === 'midorigaoka-park';
-const existingFacts = {
-  'obihiro-centennial-museum': {
-    ja: ['常設展 9:00〜17:00（最終入場16:30）', '常設展は有料。中学生以下無料。', '帯広駅から拓殖バスで緑ヶ丘6丁目へ。下車後徒歩約8分です。'],
-    zh: ['常設展 9:00–17:00（最後入場 16:30）', '常設展收費，國中生及以下免費。', '從帶廣站搭拓殖巴士至綠丘六丁目，下車後步行約 8 分鐘。'],
-    en: ['Permanent galleries 9:00–17:00 (last entry 16:30)', 'The permanent galleries charge admission. Junior high school students and younger children enter free.', 'Take a Takushoku bus from Obihiro Station to Midorigaoka 6-chome, then walk about eight minutes.'],
-    ko: ['상설 전시 9:00~17:00(입장 마감 16:30)', '상설 전시는 유료이며 중학생 이하는 무료입니다.', '오비히로역에서 다쿠쇼쿠 버스로 미도리가오카 6초메까지 이동한 뒤 약 8분 걸으세요.'],
-  },
-  'manabe-garden': {
-    ja: ['季節営業。秋は閉園時間が早まります。', '庭園は有料。訪問日の料金は真鍋庭園の営業案内へ。', '幸福駅から国道236号を帯広市街方面へ。稲田町の真鍋庭園入口を目指します。'],
-    zh: ['季節性開放，秋季提早閉園。', '庭園收費，請查真鍋庭園公布的當日票價。', '從幸福車站沿國道 236 號往帶廣市區行駛，前往稻田町的真鍋庭園入口。'],
-    en: ['Seasonal opening. The garden closes earlier in autumn.', 'Garden admission is charged. Check Manabe Garden’s admission page for rates on your visit date.', 'From Kofuku Station take Route 236 toward central Obihiro, then head to the Manabe Garden entrance in Inada.'],
-    ko: ['계절 운영이며 가을에는 폐원 시간이 앞당겨집니다.', '정원 입장은 유료입니다. 방문일 요금은 마나베 정원 안내를 참고하세요.', '고후쿠역에서 국도 236호선을 따라 오비히로 시내 방향으로 이동해 이나다초의 마나베 정원 입구로 가세요.'],
-  },
-  'midorigaoka-park': {
-    ja: ['園内文化施設は個別の営業日', '公園の散策は無料。', '帯広駅から車で約10分。百年記念館と公園は同じ敷地内を歩いて巡れます。'],
-    zh: ['園內文化設施各自公告開放日。', '公園散步免費。', '帶廣站開車約 10 分鐘。百年紀念館與公園可在同一園區步行串遊。'],
-    en: ['Cultural facilities in the park keep separate calendars.', 'Walking in the park is free.', 'Allow about ten minutes by car from Obihiro Station. The Centennial Museum and park paths are connected on foot.'],
-    ko: ['공원 내 문화시설은 별도 운영 일정을 따릅니다.', '공원 산책은 무료입니다.', '오비히로역에서 차로 약 10분 거리입니다. 공원 산책로와 백년기념관을 걸어서 함께 둘러볼 수 있습니다.'],
-  },
+const lodging = getNearbyLodging(slug, locale);
+const location = getNearbyArea(slug, locale) ?? { ja: '帯広市', zh: '帶廣市', en: 'Obihiro', ko: '오비히로' }[locale];
+const detailSources: Partial<Record<NearbySlug, string>> = {
+  'aikoku-station': 'https://obikan.jp/post_spot/1490/',
+  'midorigaoka-park': 'https://www.city.obihiro.hokkaido.jp/kurashi/kouen/kouen/1013928/mirdorigaoka/1002910.html',
+  'obihiro-centennial-museum': 'https://www.city.obihiro.hokkaido.jp/bunka/1019854/1025179.html',
+  'manabe-garden': 'https://www.manabegarden.jp/guide/',
 };
-const [legacyHours, legacyFee, legacyAccess] = slug in existingFacts
-  ? existingFacts[slug as keyof typeof existingFacts][locale] : [];
-const extraTips = {
-  ja: { access:'帯広駅を起点にバス・車・タクシーの現行経路を調べてください。幸福駅との移動は道路交通が基本です。公園と百年記念館は徒歩で組み合わせられます。', photo:'現地の案内や立入範囲を守り、散策路の曲線、樹木と建物の位置関係を活かして撮影してください。' },
-  zh: { access:'建議從帶廣站查詢當日巴士、汽車或計程車路線。與幸福車站之間需以道路交通串連；綠丘公園與百年紀念館可步行連遊。', photo:'從步道轉角、樹木構圖和建築外觀選擇取景位置，遵守現場開放範圍及拍照標示。' },
-  en: { access:'Check current bus, car or taxi options from Obihiro Station. Road transport connects these sites with Kofuku; Midorigaoka Park and the Centennial Museum can be linked on foot.', photo:'Use path curves, tree canopies and building views as framing. Respect signs, access limits and museum photography policies.' },
-  ko: { access:'오비히로역에서 최신 버스·자동차·택시 경로를 확인하세요. 고후쿠역과는 도로 교통으로 이동하며 공원과 백년기념관은 도보로 연결됩니다.', photo:'산책로의 곡선과 나무, 건축물 배치를 활용하되 출입 및 촬영 안내를 지켜 주세요.' },
-}[locale];
-const visitTips = guide ?? tips ?? { ...extraTips, access: legacyAccess ?? extraTips.access };
+const visitorSource = detailSources[slug] ?? spot.source;
 const add = {
   ja: { eyebrow: '十勝の周辺スポット', reviews: '旅行者の口コミ', readReviews: 'Google マップで口コミを見る', photoSource: '写真出典', directions: '所在地・地図', feeQuestion: '見学には料金がかかりますか？', hoursQuestion: 'いつ見学できますか？', accessQuestion: '幸福駅からどう行きますか？', explore: '見学ガイド', management: '施設の運営' },
   zh: { eyebrow: '十勝周邊景點', reviews: '旅客評價', readReviews: '在 Google 地圖查看評價', photoSource: '照片出處', directions: '地址與地圖', feeQuestion: '參觀需要付費嗎？', hoursQuestion: '什麼時候可以參觀？', accessQuestion: '從幸福車站怎麼到達？', explore: '參觀指南', management: '設施營運' },
@@ -74,7 +55,7 @@ const faq = guide ? [
   [add.accessQuestion, guide.access],
   ...guide.faq,
   guide.advice.faq,
-] : t.faq;
+] : [...t.faq, ...(legacy?.faq ?? [])];
 const related = getRelatedPlaces(slug);
 const planning = {
   ja: { tips: '見学の組み立て方', about: `${t.name}について`, openMap: `${t.name}を地図で開く` },
@@ -82,24 +63,96 @@ const planning = {
   en: { tips: 'Planning your visit', about: `About ${t.name}`, openMap: `Open ${t.name} in Maps` },
   ko: { tips: '관람 계획', about: `${t.name} 소개`, openMap: `지도에서 ${t.name} 보기` },
 }[locale];
-const managementHeading = { ja:'この場所の管理・運営について', zh:'關於本景點的管理與營運', en:'Who manages this place?', ko:'이 장소의 관리·운영 안내' }[locale];
+const sections = {
+  ja: { location: '所在地', city: 'エリア', place: '施設名', stay: '宿泊の拠点', stayLink: '宿泊案内を見る', fee: '入場料・利用料金', highlights: '現地で見ておきたいこと', experience: '歴史・建築と見学体験', ratings: 'Google マップの評価・口コミ' },
+  zh: { location: '地址', city: '地區', place: '景點名稱', stay: '住宿建議', stayLink: '查看住宿資訊', fee: '門票與費用', highlights: '現場看點', experience: '歷史、建築與參觀體驗', ratings: 'Google 地圖評分與評論' },
+  en: { location: 'Address', city: 'Area', place: 'Name', stay: 'Where to stay', stayLink: 'Find accommodation', fee: 'Admission and fees', highlights: 'What to see', experience: 'History, design and the visitor experience', ratings: 'Google Maps ratings and reviews' },
+  ko: { location: '주소', city: '지역', place: '명소 이름', stay: '숙박 추천', stayLink: '숙박 안내 보기', fee: '입장료와 이용 요금', highlights: '놓치기 아쉬운 볼거리', experience: '역사·건축과 관람 경험', ratings: 'Google 지도 평점과 후기' },
+}[locale];
 const schema = { '@context': 'https://schema.org', '@type': 'TouristAttraction', name: t.name, description: t.about, url: `https://kofukueki.com${uri}`, image: `https://kofukueki.com${spot.photo}`, address: { '@type': 'PostalAddress', streetAddress: spot.address, addressCountry: 'JP' }, ...(freeAccess ? { isAccessibleForFree: true } : {}) };
 ---
 <BaseLayout locale={locale} path={`/nearby/${slug}/`} title={t.name} description={t.about} image={spot.photo} jsonLd={schema}>
   <PageHero locale={locale} eyebrow={add.eyebrow} title={t.name} intro={t.tagline} image={spot.photo} alt={alt} breadcrumb={t.name}>
-    {guide && <a slot="actions" href={spot.map} target="_blank" rel="noopener noreferrer" class="mt-6 w-fit rounded-full bg-ticket-soft px-5 py-3 text-sm font-medium text-wood-deep hover:bg-white">{planning.openMap} ↗</a>}
-  </PageHero>
-  {!usesSharedManagement ? <section class="bg-paper-deep/55 py-20 sm:py-24" aria-labelledby="management-heading"><div class="mx-auto grid max-w-7xl gap-9 px-5 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-20 lg:px-10"><div><p class="rule-line text-xs tracking-[0.2em] text-ticket">{add.management}</p><h2 id="management-heading" class="mt-6 font-serif-jp text-3xl leading-relaxed text-wood-deep">{guide ? planning.about : managementHeading}</h2></div><div><p class="text-base leading-9 text-ink-soft">{t.manager}</p>{guide && <div class="mt-5"><h3 class="font-serif-jp text-xl text-wood-deep">{l.history}</h3><p class="mt-2 text-base leading-9 text-ink-soft">{t.history}</p></div>}<a class="mt-6 inline-block text-sm text-wood underline" target="_blank" rel="noopener noreferrer" href={managementSource}>{l.source} ↗</a></div></div></section> : <Management locale={locale} place={slug === 'aikoku-station' ? 'aikoku' : 'shrine'} />}
-  <section class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10"><div class="grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
-    <div><p class="text-xs tracking-[0.2em] text-ticket">{add.explore}</p><h2 class="mt-4 font-serif-jp text-3xl text-wood-deep">{l.overview}</h2><p class="mt-6 leading-9 text-ink-soft">{t.about}</p>
-      {guide ? <><h2 class="mt-12 font-serif-jp text-3xl text-wood-deep">{planning.tips}</h2><p class="mt-6 leading-9 text-ink-soft">{guide.advice.tip}</p></> : <><h2 class="mt-12 font-serif-jp text-3xl text-wood-deep">{l.history}</h2><p class="mt-6 leading-9 text-ink-soft">{t.history}</p></>}
-      <h2 class="mt-12 font-serif-jp text-3xl text-wood-deep">{l.feature}</h2><p class="mt-6 leading-9 text-ink-soft">{t.observation}</p>
+    <div slot="actions" class="mt-6 space-y-3">
+      <p class="max-w-xl text-sm leading-7 text-white/80"><strong>{l.hours}</strong> · {hours}</p>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <a href={spot.map} target="_blank" rel="noopener noreferrer" class="w-fit rounded-full bg-ticket-soft px-5 py-3 text-sm font-medium text-wood-deep hover:bg-white">{planning.openMap} ↗</a>
+        <a href={spot.map} target="_blank" rel="noopener noreferrer" class="text-sm leading-6 text-white underline underline-offset-4">{sections.ratings} ↗</a>
+      </div>
     </div>
-    <aside class="h-fit rounded-3xl bg-ticket-pale p-8"><h2 class="font-serif-jp text-2xl text-wood-deep">{l.facts}</h2><dl class="mt-6 space-y-5 text-sm leading-7"><div><dt class="text-ink-soft">{l.access}</dt><dd lang="ja">{spot.address}</dd></div>{(guide || legacyFee || freeAccess) && <div><dt class="text-ink-soft">{l.fee}</dt><dd>{guide?.fee ?? legacyFee ?? freeLabel}</dd></div>}<div><dt class="text-ink-soft">{l.hours}</dt><dd>{guide?.hours ?? legacyHours ?? t.caution}</dd></div></dl><a href={spot.map} target="_blank" rel="noopener noreferrer" class="mt-7 inline-flex rounded-full bg-wood-deep px-5 py-3 text-white">{l.map} ↗</a></aside>
-  </div></section>
-  <section class="bg-paper-deep/55 py-20"><div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10"><h2 class="font-serif-jp text-3xl text-wood-deep">{l.route}</h2><ol class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{t.route.map((step, i) => <li class="rounded-3xl bg-white/70 p-7"><span class="font-serif-jp text-3xl text-ticket">{String(i+1).padStart(2,'0')}</span><p class="mt-4 leading-8">{step}</p></li>)}</ol></div></section>
-  <section class="mx-auto max-w-7xl px-5 pt-16 sm:px-8 lg:px-10"><h2 class="font-serif-jp text-3xl text-wood-deep">{l.access}</h2><p class="mt-5 max-w-4xl leading-9 text-ink-soft">{visitTips.access}</p></section>
-  <section class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10"><h2 class="font-serif-jp text-3xl text-wood-deep">{l.photos}</h2><figure class="mt-8 grid gap-5 lg:grid-cols-[1fr_1fr]"><img class="w-full rounded-3xl object-cover" src={spot.photo} loading="lazy" alt={alt} /><figcaption class="flex items-center rounded-3xl bg-ticket-pale p-9 leading-9 text-ink-soft"><div>{visitTips.photo}{photoSource && <p class="mt-3 text-sm"><a href={photoSource} target="_blank" rel="noopener noreferrer" class="underline">{add.photoSource} ↗</a></p>}</div></figcaption></figure>
+  </PageHero>
+
+  {usesSharedManagement ? <Management locale={locale} place={slug === 'aikoku-station' ? 'aikoku' : 'shrine'} /> :
+    <section class="bg-paper-deep/55 py-20 sm:py-24" aria-labelledby="management-heading">
+      <div class="mx-auto grid max-w-7xl gap-9 px-5 sm:px-8 lg:grid-cols-[1fr_2fr] lg:gap-20 lg:px-10">
+        <div><p class="rule-line text-xs tracking-[0.2em] text-ticket">{add.management}</p><h2 id="management-heading" class="mt-6 font-serif-jp text-3xl leading-relaxed text-wood-deep">{planning.about}</h2></div>
+        <div><p class="text-base leading-9 text-ink-soft">{t.manager}</p><a class="mt-6 inline-block text-sm text-wood underline" target="_blank" rel="noopener noreferrer" href={managementSource}>{l.source} ↗</a></div>
+      </div>
+    </section>
+  }
+
+  <section class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10" aria-labelledby="overview-heading">
+    <div class="grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
+      <div>
+        <p class="text-xs tracking-[0.2em] text-ticket">{add.explore}</p>
+        <h2 id="overview-heading" class="mt-4 font-serif-jp text-3xl text-wood-deep">{l.overview}</h2>
+        <p class="mt-6 leading-9 text-ink-soft">{t.about}</p>
+        <h3 class="mt-10 font-serif-jp text-2xl text-wood-deep">{planning.tips}</h3>
+        <p class="mt-4 leading-9 text-ink-soft">{visitAdvice}</p>
+      </div>
+      <aside class="h-fit rounded-3xl bg-ticket-pale p-8">
+        <h2 class="font-serif-jp text-2xl text-wood-deep">{l.facts}</h2>
+        <table class="mt-5 w-full text-left text-sm leading-7">
+          <tbody class="divide-y divide-wood/15 align-top">
+            <tr><th scope="row" class="w-1/3 py-3 pr-3 font-medium text-ink-soft">{sections.place}</th><td class="py-3">{t.name}</td></tr>
+            <tr><th scope="row" class="py-3 pr-3 font-medium text-ink-soft">{sections.city}</th><td class="py-3">{location}</td></tr>
+            <tr><th scope="row" class="py-3 pr-3 font-medium text-ink-soft">{sections.location}</th><td class="py-3 break-words" lang="ja">{spot.address}</td></tr>
+            <tr><th scope="row" class="py-3 pr-3 font-medium text-ink-soft">{add.management}</th><td class="py-3">{t.manager}</td></tr>
+          </tbody>
+        </table>
+        <a href={spot.map} target="_blank" rel="noopener noreferrer" class="mt-7 inline-flex rounded-full bg-wood-deep px-5 py-3 text-white">{l.map} ↗</a>
+      </aside>
+    </div>
+
+    <div class="mt-14 grid gap-8 sm:grid-cols-2" id="hours-and-fees">
+      <div class="rounded-3xl bg-paper-deep/55 p-7">
+        <h2 class="font-serif-jp text-2xl text-wood-deep">{l.hours}</h2>
+        <p class="mt-4 leading-8 text-ink-soft">{hours}</p>
+      </div>
+      <div class="rounded-3xl bg-paper-deep/55 p-7">
+        <h2 class="font-serif-jp text-2xl text-wood-deep">{sections.fee}</h2>
+        <p class="mt-4 leading-8 text-ink-soft">{fee}</p>
+      </div>
+    </div>
+    <h2 class="mt-14 font-serif-jp text-3xl text-wood-deep">{l.access}</h2>
+    <p class="mt-5 max-w-4xl leading-9 text-ink-soft">{access}</p>
+    <a class="mt-4 inline-block text-wood underline" href={visitorSource} target="_blank" rel="noopener noreferrer">{l.source} ↗</a>
+  </section>
+
+  <section class="bg-paper-deep/55 py-20">
+    <div class="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+      <h2 class="font-serif-jp text-3xl text-wood-deep">{sections.experience}</h2>
+      <div class="mt-8 grid gap-8 lg:grid-cols-2">
+        <div><h3 class="font-serif-jp text-xl text-wood-deep">{l.history}</h3><p class="mt-4 leading-9 text-ink-soft">{t.history}</p></div>
+        <div><h3 class="font-serif-jp text-xl text-wood-deep">{sections.highlights}</h3><p class="mt-4 leading-9 text-ink-soft">{t.observation}</p></div>
+      </div>
+      <h2 class="mt-14 font-serif-jp text-3xl text-wood-deep">{l.route}</h2>
+      <ol class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {t.route.map((step, i) => <li class="rounded-3xl bg-white/70 p-7"><span class="font-serif-jp text-3xl text-ticket">{String(i+1).padStart(2,'0')}</span><p class="mt-4 leading-8">{step}</p></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10">
+    <h2 class="font-serif-jp text-3xl text-wood-deep">{l.travel}</h2>
+    <p class="mt-5 leading-9 text-ink-soft">{t.caution}</p>
+    <h2 class="mt-14 font-serif-jp text-3xl text-wood-deep">{l.photos}</h2>
+    <figure class="mt-8 grid gap-5 lg:grid-cols-[1fr_1fr]">
+      <img class="w-full rounded-3xl object-cover" src={spot.photo} loading="lazy" alt={alt} />
+      <figcaption class="flex items-center rounded-3xl bg-ticket-pale p-9 leading-9 text-ink-soft">
+        <div>{photoTip}{photoSource && <p class="mt-3 text-sm"><a href={photoSource} target="_blank" rel="noopener noreferrer" class="underline">{add.photoSource} ↗</a></p>}</div>
+      </figcaption>
+    </figure>
     {guide?.extraPhoto && <figure class="mt-8 grid gap-5 lg:grid-cols-[1fr_1fr]">
       <img class="w-full rounded-3xl object-cover" src={guide.extraPhoto.path} loading="lazy" alt={guide.extraPhoto.caption[locale]} />
       <figcaption class="rounded-3xl bg-ticket-pale p-9 leading-8 text-ink-soft">
@@ -107,15 +160,26 @@ const schema = { '@context': 'https://schema.org', '@type': 'TouristAttraction',
         <a href={guide.extraPhoto.source} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block text-sm underline">{add.photoSource} ↗</a>
       </figcaption>
     </figure>}
-    <h2 class="mt-16 font-serif-jp text-3xl text-wood-deep">{l.faq}</h2><div class="mt-8 divide-y divide-wood/15 border-y border-wood/15">{faq.map(([q,a]) => <details class="py-5"><summary class="cursor-pointer font-serif-jp text-lg">{q}</summary><p class="pt-4 leading-8 text-ink-soft">{a}</p></details>)}</div><h2 class="mt-16 font-serif-jp text-3xl text-wood-deep">{l.travel}</h2><p class="mt-5 leading-9 text-ink-soft">{t.caution}</p><a class="mt-5 inline-block text-wood underline" href={spot.source} target="_blank" rel="noopener noreferrer">{l.source} ↗</a></section>
-  <section class="mx-auto max-w-7xl px-5 pb-16 sm:px-8 lg:px-10">
-    <h2 class="font-serif-jp text-3xl text-wood-deep">{add.reviews}</h2>
+
+    <h2 class="mt-16 font-serif-jp text-3xl text-wood-deep">{sections.stay}</h2>
+    <p class="mt-5 max-w-4xl leading-9 text-ink-soft">{lodging.description}</p>
+    <a href={lodging.url} target="_blank" rel="noopener noreferrer" class="mt-4 inline-block text-wood underline">{sections.stayLink} ↗</a>
+
+    <h2 class="mt-16 font-serif-jp text-3xl text-wood-deep">{l.faq}</h2>
+    <div class="mt-8 divide-y divide-wood/15 border-y border-wood/15">
+      {faq.map(([question, answer]) => <details class="py-5"><summary class="cursor-pointer font-serif-jp text-lg">{question}</summary><p class="pt-4 leading-8 text-ink-soft">{answer}</p></details>)}
+    </div>
+
+    <h2 class="mt-16 font-serif-jp text-3xl text-wood-deep">{add.reviews}</h2>
     <a href={spot.map} target="_blank" rel="noopener noreferrer" class="mt-5 inline-block text-wood underline">{add.readReviews} ↗</a>
     <h2 class="mt-12 font-serif-jp text-3xl text-wood-deep">{add.directions}</h2>
-    <p class="mt-5 text-ink-soft"><span lang="ja">{spot.address}</span></p>
-    <a href={spot.map} target="_blank" rel="noopener noreferrer" class="mt-5 inline-block text-wood underline">{l.map} ↗</a>
+    <address class="mt-5 not-italic text-ink-soft"><span lang="ja">{spot.address}</span></address>
+    <a href={spot.map} target="_blank" rel="noopener noreferrer" class="mt-5 inline-block text-wood underline">{planning.openMap} ↗</a>
   </section>
-  <section class="mx-auto max-w-7xl px-5 pb-16 sm:px-8 lg:px-10"><h2 class="font-serif-jp text-3xl text-wood-deep">{l.nearby}</h2><a class="mt-7 inline-flex rounded-full border border-wood/25 px-7 py-3 text-wood" href={localizedPath('/', locale)}>{l.site} →</a>
+
+  <section class="mx-auto max-w-7xl px-5 pb-16 sm:px-8 lg:px-10">
+    <h2 class="font-serif-jp text-3xl text-wood-deep">{l.nearby}</h2>
+    <a class="mt-7 inline-flex rounded-full border border-wood/25 px-7 py-3 text-wood" href={localizedPath('/', locale)}>{l.site} →</a>
     <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-3">
       {related.map((place) => <li><a href={localizedPath(`/nearby/${place}/`, locale)} class="text-wood underline">{getNearbyText(place, locale).name} →</a></li>)}
     </ul>
