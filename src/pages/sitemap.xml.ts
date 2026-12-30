@@ -4,7 +4,7 @@ import { nearbySlugs } from '../data/nearby';
 import { site as siteInfo } from '../data/site';
 
 const fixedPaths = [
-  '/', '/about/', '/guide/', '/access/', '/food/', '/faq/', '/ticket/',
+  '/', '/tokachi-map/', '/about/', '/guide/', '/access/', '/food/', '/faq/', '/ticket/',
   '/aikoku-kofuku/', '/photos/', '/credits/', '/privacy/', '/parking/',
   '/hours-shops/', '/bus-access/', '/kofuku-to-aikoku/', '/photo-spots/',
   '/winter-visit/', '/privacy-policy/', '/terms-of-service/', '/cookie-settings/',

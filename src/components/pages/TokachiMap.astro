@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { localizedPath, type Locale } from '../../i18n';
+import { getNearbyText, type NearbySlug } from '../../data/nearby';
+import { mapText } from '../../data/tokachi-map';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = mapText[locale];
+const local = (path: string) => localizedPath(path, locale);
+const village = 'https://kankou-nakasatsunai.com/spot/';
+const town = 'https://obikan.jp/post_spot/';
+function stop(slug: NearbySlug | null, x: number, y: number, fee: number, source: string) {
+  return {
+    x, y, source, fee: t.fees[fee],
+    name: slug ? getNearbyText(slug, locale).name : t.station,
+    href: local(slug ? '/nearby/' + slug + '/' : '/guide/')
+  };
+}
+const places = [
+  stop('obihiro-centennial-museum', 220, 130, 0, 'https://www.city.obihiro.hokkaido.jp/shisei/shisetsu/bunka/1001722.html'),
+  stop('midorigaoka-park', 185, 204, 6, town + '1471/'),
+  stop('obihiro-zoo', 155, 278, 7, 'https://www.city.obihiro.hokkaido.jp/zoo/annai/1005253.html'),
+  stop('manabe-garden', 325, 352, 3, 'https://www.manabegarden.jp/'),
+  stop('aikoku-station', 375, 426, 1, town + '1490/'),
+  stop(null, 340, 500, 2, town + '1491/'),
+  stop('rokkano-mori', 180, 574, 3, village + 'spot-68/'),
+  stop('michi-no-eki-nakasatsunai', 290, 648, 4, village + 'spot-75/'),
+  stop('nakasatsunai-art-village', 305, 722, 8, village + 'spot-67/'),
+  stop('satsunai-river-park', 88, 810, 5, village + 'spot-69/')
+];
+function leg(id: number, travel: string, stay: string, period: number, foot = false) {
+  return { id, place: places[id - 1], travel, stay, period: t.day[period], mode: foot ? t.walk : t.drive };
+}
+const routes = [
+  { key:'A', color:'#943432', line:'M320 56 L220 130 Q278 236 375 426 L340 500',
+    total:'4–5', back:'35–50', legs:[leg(1,'10–20','45–60',0), leg(5,'20–35','25–35',0), leg(6,'15–25','30–45',1)] },
+  { key:'B', color:'#176446', line:'M320 56 Q304 250 325 352 L340 500 Q246 535 180 574',
+    total:'5–6', back:'45–60', legs:[leg(4,'15–25','60–75',0), leg(6,'20–35','25–35',0), leg(7,'15–25','60–90',1)] },
+  { key:'C', color:'#145984', line:'M320 56 C110 405 240 422 340 500 L290 648 Q150 695 88 810',
+    total:'5–6', back:'65–85', legs:[leg(6,'35–50','30–45',0), leg(8,'15–25','45–60',1), leg(10,'20–35','45–60',2)] },
+  { key:'D', color:'#733b84', line:'M320 56 Q240 60 220 130 L185 204 L155 278',
+    total:'4–5', back:'20–35', legs:[leg(1,'10–20','45–60',0), leg(2,'5–10','20–30',0,true), leg(3,'10–20','75–100',1,true)] },
+  { key:'E', color:'#954b09', line:'M320 56 Q520 310 340 500 Q353 595 290 648 L305 722',
+    total:'4–5', back:'45–65', legs:[leg(6,'35–50','30–45',0), leg(8,'15–25','45–60',1), leg(9,'10–20','60–80',2)] }
+];
+---
+<BaseLayout locale={locale} path="/tokachi-map/" title={t.title} description={t.description}>
+  <article class="mx-auto max-w-5xl px-5 pt-32 sm:px-8 text-wood-deep">
+    <h1 class="font-serif-jp">{t.title}</h1>
+    <p>{t.intro}</p>
+    <nav aria-label={t.title}>
+      {routes.map((r,i) => <a href={'#route-'+r.key} style={{color:r.color}}><b>{r.key}</b> · {t.themes[i]}</a>)}
+    </nav>
+    <p id="map-note">{t.note}</p>
+    <div class="scroll" tabindex="0" role="region" aria-label={t.title} aria-describedby="map-note">
+      <svg viewBox="0 0 1160 870" width="1160" height="870" role="img" aria-labelledby="map-title map-desc">
+        <title id="map-title">{t.title}</title>
+        <desc id="map-desc">{routes.map((r,i)=>r.key+' '+t.themes[i]+' '+r.legs.map(l=>l.place.name).join(' → ')).join(' / ')}</desc>
+        <rect width="1160" height="870" rx="30" fill="#fbf3df"/>
+        <path d="M0 335 Q110 358 112 476 T75 670 L180 870 H0Z" fill="#dbe5ca"/>
+        <path d="M32 850 Q130 730 140 645 T267 440 T487 30" stroke="#a5d3dd" stroke-width="13" fill="none"/>
+        <path d="M24 530 l45 -92 43 92 M75 530 l49 -66 31 66 M44 612 l22 -44 22 44Z" stroke="#62846d" stroke-width="5" fill="none"/>
+        <path d="M65 128 V57 M46 85 L65 50 L84 85" stroke="#493827" stroke-width="5" fill="none"/>
+        <text x="54" y="38">N</text>
+        {routes.map(r=><path d={r.line} stroke={r.color} stroke-width="7" stroke-dasharray="13 9" stroke-linecap="round" fill="none"/>)}
+        <circle cx="320" cy="56" r="18" fill="#40362b"/>
+        <text x="480" y="65">{t.start}</text>
+        {places.map((p,i)=><g>
+          <line x1={p.x} x2="462" y1={p.y} y2={p.y} stroke="#776653" stroke-dasharray="3 6" stroke-width="2"/>
+          <circle cx={p.x} cy={p.y} r="24" fill="white" stroke="#493827" stroke-width="3"/>
+          <text x={p.x} y={p.y+9} text-anchor="middle">{i+1}</text>
+          <text x="480" y={p.y+1}>{p.name}</text>
+          {routes.filter(r=>r.legs.some(l=>l.id===i+1)).map((r,j)=><text x={480+40*j} y={p.y+31} fill={r.color}>{r.key}</text>)}
+        </g>)}
+      </svg>
+    </div>
+    {routes.map((r,i)=><section id={'route-'+r.key}>
+      <h2 style={{color:r.color}}>{r.key} · {t.themes[i]}</h2>
+      <b>{t.start} ↔ {r.legs[2].place.name} · {r.total} {t.hours}</b>
+      <p>{t.tips[i]}</p>
+      <ol>
+        {r.legs.map(l=><li>
+          <a href={l.place.href}><strong>{l.id} · {l.place.name}</strong></a>
+          <p>{l.period} · {l.mode} {l.travel} {t.minutes} → {t.visit} {l.stay} {t.minutes}</p>
+          {l.place.fee} · <a href={l.place.source}>{t.info}</a>
+        </li>)}
+      </ol>
+      <p>{t.back} · {t.drive} {r.back} {t.minutes} → {t.start}</p>
+    </section>)}
+    <section>
+      <h2>{t.prepare}</h2>
+      {t.advice.map(p=><p>{p}</p>)}
+      <nav aria-label={t.prepare}>
+        <a href={local('/bus-access/')}>{t.busGuide}</a>
+        <a href={local('/winter-visit/')}>{t.winter}</a>
+        <a href="https://www.tokachibus.jp/rosenbus/route/">{t.bus}</a>
+        <a href="https://www.jma.go.jp/bosai/forecast/">{t.weather}</a>
+        <a href="https://www.japan.travel/en/plan/hotline/">{t.help}</a>
+      </nav>
+    </section>
+    <section>
+      <h2>{t.questions}</h2>
+      {t.faq.map(([q,a])=><div><h3>{q}</h3><p>{a}</p></div>)}
+    </section>
+  </article>
+</BaseLayout>
+<style>
+  article { overflow-wrap:anywhere; line-height:1.8; font-size:1.1rem }
+  h1,h2,h3,strong { font-weight:700; line-height:1.45 }
+  h1 { font-size:clamp(2rem,5vw,3.4rem) }
+  h2 { font-size:clamp(1.5rem,4vw,2.1rem); margin-bottom:.65rem }
+  h3 { font-size:1.28rem; margin-top:1.5rem }
+  p { margin:.8rem 0 }
+  section { scroll-margin-top:7rem; border-top:1px solid #c5ae91; margin-top:3rem; padding-top:2rem }
+  nav { display:flex; flex-wrap:wrap; gap:.5rem 1.3rem }
+  a { text-decoration:underline; text-underline-offset:.25em }
+  nav a { padding:.6rem 0; min-height:48px }
+  a:focus-visible,.scroll:focus-visible { outline:3px solid #145984; outline-offset:3px }
+  .scroll { max-width:100%; overflow-x:auto; border-radius:1.25rem }
+  svg { display:block; width:1160px; min-width:1160px; max-width:none; height:870px; fill:#40362b }
+  text { font-size:25px; font-weight:700 }
+  ol { display:grid; gap:.85rem; padding:0; list-style:none; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)) }
+  li { background:#fbf3df; padding:1rem; border-radius:1rem }
+  strong { font-size:1.2rem }
+</style>

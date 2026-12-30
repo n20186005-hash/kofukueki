@@ -10,7 +10,9 @@ const legal: Record<Locale,{privacy:string;terms:string;cookies:string}> = {
   en:{privacy:'Privacy Policy',terms:'Terms of Service',cookies:'Cookie Settings'},
   ko:{privacy:'개인정보 처리방침',terms:'이용약관',cookies:'Cookie 설정'},
 };
+const mapLabel: Record<Locale,string> = { ja:'十勝の旅マップ', zh:'十勝旅行地圖', en:'Tokachi travel map', ko:'도카치 여행 지도' };
 const links = [
+  { path:'/tokachi-map/', label:mapLabel[locale] },
   { path:'/privacy-policy/', label:legal[locale].privacy },
   { path:'/terms-of-service/', label:legal[locale].terms },
   { path:'/cookie-settings/', label:legal[locale].cookies },
